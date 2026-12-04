@@ -58,8 +58,16 @@ function formView(mode) {
   const [t, lead] = HERO[mode];
   const isR = mode === 'rename';
   return `
+  ${mode === 'baby' ? `
+  <section class="brand-hero">
+    <h1>이르미</h1>
+    <p class="kind">온라인 작명소</p>
+    <hr />
+    <p class="tagline">이름에 의미를, 삶에 좋은 바람을.</p>
+    <p class="intro">전통 작명 원리를 바탕으로 이름의 의미와 조화를 살피고, 한 사람의 소중한 시작에 어울리는 이름을 제안합니다.</p>
+  </section>` : ''}
   <section class="hero">
-    <h1>${t}</h1>
+    <h${mode === 'baby' ? 2 : 1} class="hero-t">${t}</h${mode === 'baby' ? 2 : 1}>
     <p class="lead">${lead}</p>
   </section>
   <form id="form" class="card form" autocomplete="off">
@@ -311,7 +319,7 @@ function bindShare() { document.querySelectorAll('.shareBtn').forEach((b) => (b.
 async function share() {
   const url = location.href;
   try {
-    if (navigator.share) await navigator.share({ title: '근거 있는 이름', url });
+    if (navigator.share) await navigator.share({ title: '이르미 · 온라인 작명소', url });
     else { await navigator.clipboard.writeText(url); document.querySelectorAll('.shareBtn').forEach((b) => (b.textContent = '링크를 복사했어요')); }
   } catch { /* 취소 */ }
 }
