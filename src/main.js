@@ -1,7 +1,8 @@
-import { computeSaju, analyze, generate, suri, soundEl, relation, CITIES, EL_KO, ELEMENTS, cho } from './engine.js';
+import { computeSaju, analyze, generate, suri, soundEl, relation, EL_KO, ELEMENTS, cho } from './engine.js';
 import pool from './data/pool.json';
 import surnames from './data/surnames.json';
 import { DONATE } from './config.js';
+import { REGIONS } from './data/regions.js';
 import { renderGuide } from './guide.js';
 import { renderStats } from './stats-view.js';
 import { renderTerms } from './terms.js';
@@ -84,7 +85,7 @@ function formView(mode) {
     </div>` : ''}
     <div class="row">
       <label>성씨
-        <select id="surname">${surnames.map((s, i) => `<option value="${i}" ${f.surIdx === i ? 'selected' : ''}>${s.h} (${s.c})</option>`).join('')}</select>
+        <select id="surname">${surnameOptions(f.surIdx ?? 0)}</select>
       </label>
       <label>성별
         <div class="seg">
@@ -110,7 +111,8 @@ function formView(mode) {
         <span class="check"><input type="checkbox" id="noTime" ${st && !f.time ? 'checked' : ''}> 시간을 몰라요</span>
       </label>
       <label>출생지
-        <select id="city">${Object.keys(CITIES).map((c) => `<option ${f.city === c ? 'selected' : ''}>${c}</option>`).join('')}<option value="서울">기타 / 해외 (서울 기준)</option></select>
+        <select id="sido">${REGIONS.map(([sd]) => `<option ${(f.sido || '서울특별시') === sd ? 'selected' : ''}>${sd}</option>`).join('')}<option value="기타">해외 · 모름 (서울 기준)</option></select>
+        <select id="sgg" aria-label="시·군·구">${sggOptions(f.sido || '서울특별시', f.sgg)}</select>
       </label>
     </div>
     <details class="more" ${f.dollim ? 'open' : ''}>
@@ -135,6 +137,9 @@ function bindForm(mode) {
   const form = $('#form');
   form.querySelectorAll('input[name=cal]').forEach((r) => r.addEventListener('change', () => { $('#leapWrap').hidden = $('#cS').checked; }));
   $('#noTime').addEventListener('change', () => { $('#time').disabled = $('#noTime').checked; });
+  const syncSgg = () => { $('#sgg').innerHTML = sggOptions($('#sido').value); $('#sgg').hidden = $('#sido').value === '기타'; };
+  $('#sido').addEventListener('change', syncSgg);
+  $('#sgg').hidden = $('#sido').value === '기타';
   if (mode === 'rename') {
     // 지금 이름의 성으로 성씨 자동 선택
     $('#curName').addEventListener('input', () => {
@@ -150,7 +155,7 @@ function bindForm(mode) {
     const q = new URLSearchParams({ s: $('#surname').value, g: form.querySelector('input[name=gender]:checked').value, d: $('#date').value, c: form.querySelector('input[name=cal]:checked').value });
     if ($('#leap').checked && q.get('c') === 'lunar') q.set('l', '1');
     if (!$('#noTime').checked && $('#time').value) q.set('t', $('#time').value);
-    q.set('city', $('#city').value);
+    q.set('city', $('#sido').value === '기타' ? '기타' : `${$('#sido').value} ${$('#sgg').value}`);
     const dl = $('#dollim').value.trim();
     if (/^[가-힣]$/.test(dl)) { q.set('dl', dl); q.set('dp', form.querySelector('input[name=dpos]:checked').value); }
     if (mode === 'rename') {
@@ -163,6 +168,30 @@ function bindForm(mode) {
   });
 }
 
+// ---------- 성씨·출생지 선택지 ----------
+const CHO_GROUPS = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+function surnameOptions(sel) {
+  const sorted = surnames.map((s, i) => ({ ...s, i })).sort((a, b) => a.h.localeCompare(b.h, 'ko') || a.i - b.i);
+  const groups = {};
+  for (const s of sorted) (groups[cho(s.h)] ||= []).push(s);
+  return CHO_GROUPS.filter((g) => groups[g]).map((g) => `<optgroup label="${g}">${groups[g].map((s) => `<option value="${s.i}" ${sel === s.i ? 'selected' : ''}>${s.h} (${s.c})</option>`).join('')}</optgroup>`).join('');
+}
+function sggOptions(sido, sel) {
+  const r = REGIONS.find(([sd]) => sd === sido);
+  return r ? r[1].map(([n]) => `<option ${sel === n ? 'selected' : ''}>${n}</option>`).join('') : '';
+}
+function regionOf(v) {
+  const OLD = { 서울: '서울특별시 중구', 인천: '인천광역시 남동구', 수원: '경기도 수원시 팔달구', 춘천: '강원특별자치도 춘천시', 강릉: '강원특별자치도 강릉시', 대전: '대전광역시 중구', 청주: '충청북도 청주시 상당구', 전주: '전북특별자치도 전주시 완산구', 광주: '광주광역시 동구', 대구: '대구광역시 중구', 포항: '경상북도 포항시 북구', 울산: '울산광역시 남구', 부산: '부산광역시 중구', 창원: '경상남도 창원시 성산구', 제주: '제주특별자치도 제주시' };
+  v = OLD[v] || v || '';
+  for (const [sd, list] of REGIONS) {
+    if (!v.startsWith(sd + ' ')) continue;
+    const name = v.slice(sd.length + 1);
+    const hit = list.find(([n]) => n === name);
+    if (hit) return { sido: sd, sgg: name, lon: hit[1], cityLabel: `${sd} ${name}`, city: v };
+  }
+  return { sido: '기타', sgg: '', lon: 126.98, cityLabel: '해외·모름, 서울 기준', city: '기타' };
+}
+
 function formFromQuery(q, mode) {
   if (!q.get('d')) return null;
   const date = q.get('d');
@@ -172,7 +201,7 @@ function formFromQuery(q, mode) {
     surIdx, gender: ['M', 'F', 'N'].includes(q.get('g')) ? q.get('g') : 'M', date, y, m, d,
     calendar: q.get('c') === 'lunar' ? 'lunar' : 'solar', leap: q.get('l') === '1',
     time: /^\d\d:\d\d$/.test(q.get('t') || '') ? q.get('t') : null,
-    city: CITIES[q.get('city')] ? q.get('city') : '서울',
+    ...regionOf(q.get('city')),
     dollim: /^[가-힣]$/.test(q.get('dl') || '') ? q.get('dl') : '', dollimPos: q.get('dp') === 'last' ? 'last' : 'first',
     curName: mode === 'rename' && /^[가-힣]{2,4}$/.test(q.get('cn') || '') ? q.get('cn') : '',
     curHanja: mode === 'rename' ? (q.get('ch') || '').slice(0, 4) : '',

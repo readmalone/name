@@ -51,7 +51,7 @@ export function computeSaju(input) {
   const [hh, mm] = hasTime ? input.time.split(':').map(Number) : [12, 0];
   const off = koreaUtcOffset(y, m, d, hh);
   if (off !== 9) notes.push(`출생 당시 한국 시간대가 UTC+${off} 였던 기간이라 이를 반영했습니다.`);
-  const lon = CITIES[input.city] ?? CITIES['서울'];
+  const lon = input.lon ?? CITIES[input.city] ?? CITIES['서울'];
 
   // 년·월주: 절기(입춘, 경칩 등)의 절대 시각과 비교. 라이브러리는 중국 표준시(UTC+8) 기준이므로 변환.
   const bj = shift(y, m, d, hh, mm, (8 - off) * 60);
@@ -61,7 +61,7 @@ export function computeSaju(input) {
   const lmt = shift(y, m, d, hh, mm, lmtMin);
   const ecDT = Solar.fromYmdHms(lmt[0], lmt[1], lmt[2], lmt[3], lmt[4], 0).getLunar().getEightChar();
   ecDT.setSect(1); // 23시(자시)부터 다음 날로 봄
-  if (hasTime) notes.push(`출생지(${input.city}, 동경 ${lon}°) 태양시 보정 ${lmtMin}분 → ${String(lmt[3]).padStart(2, '0')}:${String(lmt[4]).padStart(2, '0')} 기준으로 시주를 정했습니다.`);
+  if (hasTime) notes.push(`출생지(${input.cityLabel ?? input.city}, 동경 ${lon}°) 태양시 보정 ${lmtMin}분 → ${String(lmt[3]).padStart(2, '0')}:${String(lmt[4]).padStart(2, '0')} 기준으로 시주를 정했습니다.`);
   else notes.push('태어난 시간을 몰라 시주를 제외한 여섯 글자로 판단했습니다.');
 
   const pillars = [
