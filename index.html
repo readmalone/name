@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>근거 있는 이름 · 사주 기반 작명</title>
+  <meta name="description" content="아기의 생년월일시로 사주에서 필요한 기운을 찾아, 대법원 인명용 한자 중에서 전통 작명 규칙에 맞는 이름 세 가지를 지어 드립니다. 개명, 작명법 안내, 최신 이름 통계도 볼 수 있어요." />
+  <meta property="og:title" content="근거 있는 이름 · 사주 기반 작명" />
+  <meta property="og:description" content="사주와 전통 작명 규칙으로 지은 이름 세 가지, 그리고 그렇게 지은 이유" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>名</text></svg>" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="#/baby">근거 있는 이름</a>
+      <nav class="tabs" aria-label="메뉴">
+        <a href="#/baby" data-tab="baby">신생아 작명</a>
+        <a href="#/rename" data-tab="rename">개명</a>
+        <a href="#/guide" data-tab="guide">작명 이야기</a>
+        <a href="#/stats" data-tab="stats">이름 통계</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="app"></main>
+  <footer class="wrap foot">
+    <p>한자 이름은 대법원 인명용 한자만 사용합니다. 입력한 정보는 어디에도 저장되지 않고 이 화면 안에서만 계산됩니다.</p>
+    <p>데이터: 대법원 인명용 한자표, Unicode Unihan(부수·획수), 네이버 한자사전 인명한자 목록, libhangul 한자 사전 · 만세력: lunar-javascript</p>
+  </footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
