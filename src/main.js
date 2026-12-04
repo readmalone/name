@@ -4,6 +4,7 @@ import surnames from './data/surnames.json';
 import { DONATE } from './config.js';
 import { renderGuide } from './guide.js';
 import { renderStats } from './stats-view.js';
+import { renderTerms } from './terms.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -28,6 +29,7 @@ async function route() {
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === r.tab));
   window.scrollTo({ top: 0 });
   if (r.tab === 'guide') { app.innerHTML = renderGuide(); return; }
+  if (r.tab === 'terms') { app.innerHTML = renderTerms(); return; }
   if (r.tab === 'stats') { app.innerHTML = renderStats(); bindStats(); return; }
   const mode = r.tab === 'rename' ? 'rename' : 'baby';
   if (mode === 'rename' && !allChars) allChars = (await import('./data/allchars.json')).default;
@@ -312,8 +314,10 @@ function donateBlock() {
       <h3>이 이름, 마음에 드셨나요?</h3>
       <p>작명료는 정해져 있지 않아요. 지어 드린 이름을 실제로 쓰게 되셨다면, 마음 가는 만큼만 보내 주세요.</p>
       ${links.length ? `<div class="pays">${links.join('')}</div>` : ''}
+      <p class="tiny">작명료는 서비스에 대한 자율 이용료이며 기부금이 아닙니다. 내지 않아도 모든 기능을 그대로 쓸 수 있어요.</p>
       <button class="link shareBtn" type="button">이 결과 링크 공유하기</button>
-    </div>`;
+    </div>
+    <p class="disclaimer">이르미의 이름 제안은 전통 작명 규칙에 따른 참고 자료이며, 특정한 운세나 결과를 보장하지 않습니다. 출생·개명 신고 전에는 한자를 대법원 전자가족관계등록시스템에서 다시 확인해 주세요. <a href="#/terms">이용 안내</a></p>`;
 }
 function bindShare() { document.querySelectorAll('.shareBtn').forEach((b) => (b.onclick = share)); }
 async function share() {
