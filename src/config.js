@@ -5,4 +5,4 @@ export const DONATE = {
 };
 
 // 방문자 통계 (GoatCounter). 가입할 때 정한 코드를 넣으면 통계가 켜집니다. 예: 'irumi'
-export const GOATCOUNTER = '';
+export const GOATCOUNTER = 'irumi';
