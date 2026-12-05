@@ -1,7 +1,16 @@
 import { computeSaju, analyze, generate, suri, soundEl, relation, EL_KO, ELEMENTS, cho } from './engine.js';
 import pool from './data/pool.json';
 import surnames from './data/surnames.json';
-import { DONATE } from './config.js';
+import { DONATE, GOATCOUNTER } from './config.js';
+if (GOATCOUNTER && typeof document !== 'undefined') {
+  // 해시 경로마다 직접 집계하므로 자동 집계는 끈다
+  window.goatcounter = { no_onload: true };
+  const sc = document.createElement('script');
+  sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+  sc.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+  sc.onload = () => route.__first && window.goatcounter.count({ path: route.__first, title: document.title });
+  document.head.appendChild(sc);
+}
 import { REGIONS } from './data/regions.js';
 import { renderGuide } from './guide.js';
 import { renderStats } from './stats-view.js';
@@ -25,8 +34,11 @@ function parseRoute() {
 }
 const go = (hash) => { location.hash = hash; };
 
+const gc = (o) => { try { window.goatcounter?.count?.(o); } catch { /* 통계 실패는 무시 */ } };
 async function route() {
   const r = parseRoute();
+  const vp = `/name/${r.tab}${r.sub ? '/' + r.sub : ''}`;
+  if (!route.__first) route.__first = vp; else gc({ path: vp, title: document.title });
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === r.tab));
   window.scrollTo({ top: 0 });
   if (r.tab === 'guide') { app.innerHTML = renderGuide(); return; }
@@ -164,7 +176,7 @@ function bindForm(mode) {
       if (ch) q.set('ch', ch);
     }
     go(`#/${mode}/result?${q}`);
-    if (window.goatcounter?.count) window.goatcounter.count({ path: `${mode}-generate`, title: mode === 'baby' ? '신생아 작명' : '개명', event: true });
+    gc({ path: `${mode}-generate`, title: mode === 'baby' ? '신생아 작명' : '개명', event: true });
   });
 }
 
@@ -337,7 +349,8 @@ function renderResults(mode) {
 }
 
 function donateBlock() {
-  const links = [DONATE.toss && `<a class="pay toss" href="${DONATE.toss}" target="_blank" rel="noopener">토스로 보내기</a>`, DONATE.kakao && `<a class="pay kakao" href="${DONATE.kakao}" target="_blank" rel="noopener">카카오페이로 보내기</a>`].filter(Boolean);
+  const both = DONATE.toss && DONATE.kakao;
+  const links = [DONATE.toss && `<a class="pay toss" href="${DONATE.toss}" target="_blank" rel="noopener" data-pay="toss">작명비 보내기${both ? ' (토스)' : ''}</a>`, DONATE.kakao && `<a class="pay kakao" href="${DONATE.kakao}" target="_blank" rel="noopener" data-pay="kakao">작명비 보내기${both ? ' (카카오페이)' : ''}</a>`].filter(Boolean);
   return `
     <div class="card donate">
       <h3>이 이름, 마음에 드셨나요?</h3>
@@ -456,4 +469,5 @@ function bindStats() {
   }));
 }
 
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-pay]'); if (a) gc({ path: 'pay-click-' + a.dataset.pay, title: '작명비 버튼 클릭', event: true }); });
 route();
