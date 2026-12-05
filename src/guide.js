@@ -160,7 +160,7 @@ export function renderGuide() {
 }
 
 // 목차 클릭 시 해당 글로 스크롤 (해시 라우팅과 충돌하지 않도록 직접 처리)
-document.addEventListener('click', (ev) => {
+if (typeof document !== 'undefined') document.addEventListener('click', (ev) => {
   const a = ev.target.closest('[data-jump]');
   if (!a) return;
   ev.preventDefault();

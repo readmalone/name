@@ -18,7 +18,7 @@ const states = { baby: null, rename: null }; // 모드별 계산 결과
 
 // ---------- 라우팅: #/baby, #/baby/result?…, #/baby/name/1?…, #/rename…, #/guide, #/stats ----------
 function parseRoute() {
-  const h = location.hash.replace(/^#\/?/, '') || 'baby';
+  const h = location.hash.replace(/^#\/?/, '') || document.body.dataset.page || 'baby';
   const [path, qs] = h.split('?');
   const parts = path.split('/');
   return { tab: parts[0] || 'baby', sub: parts[1] || '', idx: Number(parts[2] || 0), q: new URLSearchParams(qs || '') };
@@ -346,7 +346,7 @@ function donateBlock() {
       <p class="tiny">작명료는 서비스에 대한 자율 이용료이며 기부금이 아닙니다. 내지 않아도 모든 기능을 그대로 쓸 수 있어요.</p>
       <button class="link shareBtn" type="button">이 결과 링크 공유하기</button>
     </div>
-    <p class="disclaimer">이르미의 이름 제안은 전통 작명 규칙에 따른 참고 자료이며, 특정한 운세나 결과를 보장하지 않습니다. 출생·개명 신고 전에는 한자를 대법원 전자가족관계등록시스템에서 다시 확인해 주세요. <a href="#/terms">이용 안내</a></p>`;
+    <p class="disclaimer">이르미의 이름 제안은 전통 작명 규칙에 따른 참고 자료이며, 특정한 운세나 결과를 보장하지 않습니다. 출생·개명 신고 전에는 한자를 대법원 전자가족관계등록시스템에서 다시 확인해 주세요. <a href="/name/terms/">이용 안내</a></p>`;
 }
 function bindShare() { document.querySelectorAll('.shareBtn').forEach((b) => (b.onclick = share)); }
 async function share() {
@@ -389,7 +389,7 @@ function renderDetail(mode, idx) {
       <summary><h2>자세한 풀이 보기</h2></summary>
       ${renderSajuBlock(saju, an)}
       ${renderNameBlock(n, an, sur)}
-      <p class="tiny">계산 기준은 <a href="#/guide">작명 이야기</a> 탭에 자세히 적어 두었습니다.</p>
+      <p class="tiny">계산 기준은 <a href="/name/guide/">작명 이야기</a> 탭에 자세히 적어 두었습니다.</p>
     </details>
     ${donateBlock()}`;
   bindShare();

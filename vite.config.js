@@ -1,1 +1,1 @@
-export default { base: './', build: { outDir: 'dist' } };
+export default { base: '/name/', build: { outDir: 'dist' } };
