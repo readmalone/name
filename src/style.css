@@ -192,3 +192,6 @@ a.link { color: var(--mute); font-size: 14px; }
 /* 소제목 아래 줄바꿈 */
 .article ul li > b:first-child { display: block; margin-bottom: 2px; }
 .article ul li { margin-bottom: 12px; }
+.share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.share-row .btn { font-size: 15px; padding: 12px 8px; }
+.share-row .btn:disabled { opacity: .6; }

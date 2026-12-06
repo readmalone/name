@@ -15,6 +15,7 @@ import { REGIONS } from './data/regions.js';
 import { renderGuide } from './guide.js';
 import { renderStats } from './stats-view.js';
 import { renderTerms } from './terms.js';
+import { saveNameCard } from './card-image.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -357,15 +358,35 @@ function donateBlock() {
       <p>작명료는 정해져 있지 않아요. 지어 드린 이름을 실제로 쓰게 되셨다면, 마음 가는 만큼만 보내 주세요.</p>
       ${links.length ? `<div class="pays">${links.join('')}</div>` : ''}
       <p class="tiny">작명료는 서비스에 대한 자율 이용료이며 기부금이 아닙니다. 내지 않아도 모든 기능을 그대로 쓸 수 있어요.</p>
-      <button class="link shareBtn" type="button">이 결과 링크 공유하기</button>
+    </div>
+    <div class="share-row">
+      <button class="btn ghost shareBtn" type="button">결과 공유하기</button>
+      <button class="btn ghost saveImgBtn" type="button">이미지 저장하기</button>
     </div>
     <p class="disclaimer">이르미의 이름 제안은 전통 작명 규칙에 따른 참고 자료이며, 특정한 운세나 결과를 보장하지 않습니다. 출생·개명 신고 전에는 한자를 대법원 전자가족관계등록시스템에서 다시 확인해 주세요. <a href="/name/terms/">이용 안내</a></p>`;
 }
-function bindShare() { document.querySelectorAll('.shareBtn').forEach((b) => (b.onclick = share)); }
+function bindShare() {
+  document.querySelectorAll('.shareBtn').forEach((b) => (b.onclick = share));
+  document.querySelectorAll('.saveImgBtn').forEach((b) => (b.onclick = () => saveImage(b)));
+}
+async function saveImage(btn) {
+  const mode = parseRoute().tab === 'rename' ? 'rename' : 'baby';
+  const st = states[mode]; if (!st?.picks?.length) return;
+  const sur = surnames[st.f.surIdx];
+  const subtitle = mode === 'rename' ? (st.f.curName ? `${st.f.curName}님을 위한 세 이름` : `${sur.h}씨를 위한 세 이름`) : `${sur.h}씨 아기를 위한 세 이름`;
+  const label = btn.textContent; btn.disabled = true; btn.textContent = '이미지 만드는 중…';
+  try {
+    const r = await saveNameCard(st.picks, subtitle, meaningOf, `irumi-names.png`);
+    btn.textContent = r === 'downloaded' ? '저장했어요' : label;
+    gc({ path: 'save-image', title: '이미지 저장', event: true });
+  } catch (e) { console.error(e); btn.textContent = '저장하지 못했어요'; }
+  setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500);
+}
 async function share() {
   const url = location.href;
   try {
-    if (navigator.share) await navigator.share({ title: '이르미 · 온라인 작명소', url });
+    gc({ path: 'share-result', title: '결과 공유', event: true });
+    if (navigator.share) await navigator.share({ title: '이르미 · 온라인 작명소', text: '사주로 지은 이름 세 가지를 확인해 보세요.', url });
     else { await navigator.clipboard.writeText(url); document.querySelectorAll('.shareBtn').forEach((b) => (b.textContent = '링크를 복사했어요')); }
   } catch { /* 취소 */ }
 }
