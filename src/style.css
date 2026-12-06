@@ -195,6 +195,4 @@ a.link { color: var(--mute); font-size: 14px; }
 .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .share-row .btn { font-size: 15px; padding: 12px 8px; }
 .share-row .btn:disabled { opacity: .6; }
-.share-row .shareBtn { background: var(--accent); color: var(--accent-ink); border: 0; }
-.share-row .saveImgBtn { background: #2b2520; color: #f3ece0; border: 0; }
-@media (prefers-color-scheme: dark) { .share-row .saveImgBtn { background: #f3ece0; color: #2b2520; } }
+.share-row .shareBtn, .share-row .saveImgBtn { background: var(--accent); color: var(--accent-ink); border: 0; }
