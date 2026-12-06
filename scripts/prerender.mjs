@@ -28,5 +28,5 @@ for (const [slug, html, title, desc] of pages) {
   fs.writeFileSync(`dist/${slug}/index.html`, out);
 }
 // 홈에도 첫 화면 소개 문구를 미리 넣어 둔다 (검색 결과 요약용)
-fs.writeFileSync('dist/index.html', shell.replace(/(<main class="wrap" id="app">)(<\/main>)/, `$1<section class="brand-hero"><h1>이르미</h1><p class="kind">온라인 작명소</p><hr /><p class="tagline">이름에 의미를, 삶에 좋은 바람을.</p><p class="intro">전통 작명 원리를 바탕으로 이름의 의미와 조화를 살피고, 한 사람의 소중한 시작에 어울리는 이름을 제안합니다. 아기 이름 짓기(신생아 작명)와 개명 이름 추천을 무료로 이용하세요.</p></section>$2`));
+fs.writeFileSync('dist/index.html', shell.replace(/(<main class="wrap" id="app">)(<\/main>)/, `$1<section class="brand-hero"><h1>이르미</h1><p class="kind">온라인 작명소</p><hr /><p class="tagline">이름에 의미를, 삶에 좋은 바람을.</p><p class="intro">전통 작명 원리를 바탕으로 이름의 의미와 조화를 살피고,<br />한 사람의 소중한 시작에 어울리는 이름을 제안합니다.</p></section>$2`));
 console.log('prerendered', pages.map((p) => p[0]).join(', '));

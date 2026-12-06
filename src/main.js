@@ -80,12 +80,13 @@ function formView(mode) {
     <p class="kind">온라인 작명소</p>
     <hr />
     <p class="tagline">이름에 의미를, 삶에 좋은 바람을.</p>
-    <p class="intro">전통 작명 원리를 바탕으로 이름의 의미와 조화를 살피고, 한 사람의 소중한 시작에 어울리는 이름을 제안합니다.</p>
-  </section>` : ''}
-  <section class="hero">
-    <h${mode === 'baby' ? 2 : 1} class="hero-t">${t}</h${mode === 'baby' ? 2 : 1}>
-    <p class="lead">${lead}</p>
+    <p class="intro">전통 작명 원리를 바탕으로 이름의 의미와 조화를 살피고,<br />한 사람의 소중한 시작에 어울리는 이름을 제안합니다.</p>
   </section>
+  <p class="form-hint">아래에 아기의 정보를 알려 주세요.</p>` : `
+  <section class="hero">
+    <h1 class="hero-t">${t}</h1>
+    <p class="lead">${lead}</p>
+  </section>`}
   <form id="form" class="card form" autocomplete="off">
     ${isR ? `
     <div class="row">
