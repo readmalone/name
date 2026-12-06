@@ -402,7 +402,7 @@ function renderDetail(mode, idx) {
       <summary><h2>자세한 풀이 보기</h2></summary>
       ${renderSajuBlock(saju, an)}
       ${renderNameBlock(n, an, sur)}
-      <p class="tiny">계산 기준은 <a href="/name/guide/">작명 이야기</a> 탭에 자세히 적어 두었습니다.</p>
+      <p class="tiny">작명 원리와 자주 묻는 질문은 <a href="/name/guide/">작명 이야기</a> 탭에서 볼 수 있습니다.</p>
     </details>
     ${donateBlock()}`;
   bindShare();

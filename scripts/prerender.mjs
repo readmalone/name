@@ -1,13 +1,13 @@
 // 빌드 후 '작명 이야기', '이름 통계', '이용 안내'를 실제 HTML 페이지로 만들어 검색엔진이 읽을 수 있게 한다.
 import fs from 'fs';
-import { renderGuide } from '../src/guide.js';
+import { renderGuide, FAQ } from '../src/guide.js';
 import { renderStats } from '../src/stats-view.js';
 import { renderTerms } from '../src/terms.js';
 
 const BASE = 'https://readmalone.github.io/name/';
 const shell = fs.readFileSync('dist/index.html', 'utf8');
 const pages = [
-  ['guide', renderGuide(), '작명 이야기 · 좋은 이름 짓는 법과 작명 원리 | 이르미', '좋은 이름의 조건, 사주와 용신, 자원오행, 81수리, 발음오행, 피하면 좋은 이름, 인명용 한자와 개명 절차까지. 전통 작명법을 쉽게 정리했습니다.'],
+  ['guide', renderGuide(), '작명 이야기 · 좋은 이름 짓는 법과 작명 원리 | 이르미', '이름의 의미, 좋은 이름의 조건, 사주와 필요한 기운, 피하면 좋은 이름, 인명용 한자와 개명 절차, 무료 작명에 대해 자주 묻는 질문까지 정리했습니다.'],
   ['stats', renderStats(), '아기 이름 순위 2026 · 2025 남아 여아 인기 이름 | 이르미', '대법원 출생신고 기준 2026년·2025년 남아 여아 인기 이름 순위 TOP 20과 이름 트렌드, 자주 쓰인 글자를 정리했습니다.'],
   ['terms', renderTerms(), '이용 안내 · 개인정보 | 이르미', '이르미 온라인 작명소 이용 안내, 면책, 개인정보 처리 안내.'],
 ];
@@ -23,6 +23,7 @@ for (const [slug, html, title, desc] of pages) {
     .replace('<body>', `<body data-page="${slug}">`)
     .replace(/(<main class="wrap" id="app">)(<\/main>)/, `$1${html}$2`)
     .replace(`data-tab="${slug}"`, `data-tab="${slug}" class="on"`);
+  if (slug === 'guide') out = out.replace('</head>', `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}</script>\n</head>`);
   fs.mkdirSync(`dist/${slug}`, { recursive: true });
   fs.writeFileSync(`dist/${slug}/index.html`, out);
 }
