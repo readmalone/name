@@ -86,9 +86,8 @@ export async function drawNameCard(names, subtitle, meaningOf) {
   });
 
   // 꼬리: 낙관
-  const by = H - 170;
+  const by = H - 150;
   ctx.fillStyle = INK; ctx.font = `700 40px ${SERIF}`; spaced(ctx, '이르미', W / 2 - 34, by + 46, 14);
-  ctx.fillStyle = MUTE; ctx.font = `400 22px ${SERIF}`; spaced(ctx, '온라인 작명소 · readmalone.github.io/name', W / 2, by + 92, 1);
   seal(ctx, W / 2 + 56, by + 4, 56, '名');
   return cv;
 }
